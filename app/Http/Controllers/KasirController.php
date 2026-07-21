@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Transaksi;
+use App\Models\Layanan; // <-- Tambahan Model Layanan
 use Inertia\Inertia;
 use Carbon\Carbon;
 use App\Models\Pengeluaran;
@@ -16,7 +17,7 @@ class KasirController extends Controller
     public function index()
     {
         // Ambil data dari database, lalu pasangkan dengan foto lokal yang ada di folder public/images
-        $barbers = User::where('role', 'Pekerja')
+        $barbers = User::where('role', 'PEKERJA')
             ->select('id', 'name as nama')
             ->get()
             ->map(function ($barber, $index) {
@@ -27,10 +28,12 @@ class KasirController extends Controller
                 return $barber;
             });
 
-        $layanan = [
-            ['id' => 1, 'nama' => 'Potong Reguler', 'harga' => 40000, 'gambar' => '/images/layanan/reguler.jpg'],
-            ['id' => 2, 'nama' => 'Potong Standar', 'harga' => 50000, 'gambar' => '/images/layanan/standar.jpg'],
-        ];
+        // Ambil data layanan secara dinamis dari database
+        $layanan = Layanan::orderBy('harga', 'asc')->get()->map(function ($item) {
+            // Kita aliaskan 'nama_layanan' menjadi 'nama' agar tidak merusak kode React Kasir yang sudah ada
+            $item->nama = $item->nama_layanan;
+            return $item;
+        });
 
         return Inertia::render('Kasir/Index', [
             'barber' => $barbers,
@@ -38,7 +41,6 @@ class KasirController extends Controller
         ]);
     }
 
-    // Menyimpan Transaksi Pembayaran
     // Menyimpan Transaksi Pembayaran
     public function store(Request $request)
     {
@@ -61,7 +63,7 @@ class KasirController extends Controller
             'tgl_bayar' => Carbon::now(),
         ]);
 
-        // 3.5. CATAT KE LOG AKTIVITAS (Sisipkan di sini!)
+        // 3.5. CATAT KE LOG AKTIVITAS
         LogAktivitas::create([
             'aktor' => $request->nama_barber,
             'aksi'  => 'Memproses pembayaran ' . $request->jenis_layanan,
@@ -89,8 +91,7 @@ class KasirController extends Controller
             'tgl_transaksi' => Carbon::now(),
         ]);
 
-        // 3.5. CATAT KE LOG AKTIVITAS (Sisipkan di sini juga!)
-        // Karena pengeluaran bisa dilakukan oleh siapa saja yang login, kita ambil nama user yang login
+        // 3.5. CATAT KE LOG AKTIVITAS
         LogAktivitas::create([
             'aktor' => auth()->user()->name,
             'aksi'  => 'Mencatat pengeluaran: ' . $request->nama_pengeluaran,

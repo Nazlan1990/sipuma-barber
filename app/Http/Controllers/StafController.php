@@ -105,4 +105,27 @@ class StafController extends Controller
 
         return redirect()->back()->with('message', 'Data staf berhasil dihapus!');
     }
+
+    // 1. Fungsi untuk Staf meminta reset password
+    public function requestReset(Request $request)
+    {
+        $request->validate(['email' => 'required|email|exists:users,email']);
+
+        User::where('email', $request->email)->update(['reset_status' => 'pending']);
+
+        return back()->with('status', 'Permintaan reset berhasil dikirim ke Admin.');
+    }
+
+    // 2. Fungsi untuk Admin menyetujui reset password
+    public function approveReset($id)
+    {
+        $user = User::findOrFail($id);
+
+        $user->update([
+            'password' => Hash::make('Sipuma123!'), // Password dikembalikan ke default
+            'reset_status' => 'none' // Status antrean dihilangkan
+        ]);
+
+        return back()->with('message', 'Password staf berhasil direset menjadi: Sipuma123!');
+    }
 }

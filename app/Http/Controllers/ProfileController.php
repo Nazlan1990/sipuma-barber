@@ -27,7 +27,7 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request): \Illuminate\Http\RedirectResponse
     {
         $request->user()->fill($request->validated());
 
@@ -35,9 +35,17 @@ class ProfileController extends Controller
             $request->user()->email_verified_at = null;
         }
 
+        // Proses jika ada upload foto profil baru
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $nama_file = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images/staf'), $nama_file);
+            $request->user()->foto = '/images/staf/' . $nama_file;
+        }
+
         $request->user()->save();
 
-        return Redirect::route('profile.edit');
+        return redirect()->route('profile.edit')->with('message', 'Profil berhasil diperbarui!');
     }
 
     /**

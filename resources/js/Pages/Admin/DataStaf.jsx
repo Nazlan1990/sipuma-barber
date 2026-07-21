@@ -26,9 +26,26 @@ export default function DataStaf({ staf = [], filters = {} }) {
         return () => clearTimeout(delaySearch);
     }, [search]);
 
+    // === STATE UNTUK TOGGLE PASSWORD ===
+    const [showAddPassword, setShowAddPassword] = useState(false);
+    const [showEditPassword, setShowEditPassword] = useState(false);
+
+    // === KOMPONEN IKON MATA ===
+    const EyeIcon = () => (
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+    );
+
+    const EyeSlashIcon = () => (
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+        </svg>
+    );
+
     // === FITUR TAMBAH STAF ===
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-    // Tambahkan foto: null
     const [addData, setAddData] = useState({ name: '', email: '', no_hp: '', role: 'PEKERJA', password: '', foto: null });
 
     const handleAdd = () => {
@@ -43,19 +60,19 @@ export default function DataStaf({ staf = [], filters = {} }) {
             no_hp: addData.no_hp,
             role: addData.role,
             password: addData.password,
-            foto: addData.foto // Kirim file fotonya
+            foto: addData.foto
         }, {
-            forceFormData: true, // Wajib agar file terkirim
+            forceFormData: true,
             onSuccess: () => {
                 setIsAddModalOpen(false);
                 setAddData({ name: '', email: '', no_hp: '', role: 'PEKERJA', password: '', foto: null });
+                setShowAddPassword(false); // Reset ikon mata
             }
         });
     };
 
     // === FITUR EDIT STAF ===
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    // Tambahkan foto: null
     const [editData, setEditData] = useState({ id: '', name: '', email: '', no_hp: '', role: '', password: '', foto: null });
 
     const openEditModal = (user) => {
@@ -66,8 +83,9 @@ export default function DataStaf({ staf = [], filters = {} }) {
             no_hp: user.no_hp || '',
             role: user.role,
             password: '',
-            foto: null // Kosongkan file gambar lamanya
+            foto: null
         });
+        setShowEditPassword(false); // Reset ikon mata setiap kali modal edit dibuka
         setIsEditModalOpen(true);
     };
 
@@ -77,7 +95,6 @@ export default function DataStaf({ staf = [], filters = {} }) {
             return;
         }
 
-        // Pakai metode router.post dengan _method: put untuk edit berisikan file
         router.post(`/staf-barber/${editData.id}`, {
             _method: 'put',
             name: editData.name,
@@ -87,7 +104,7 @@ export default function DataStaf({ staf = [], filters = {} }) {
             password: editData.password,
             foto: editData.foto
         }, {
-            forceFormData: true, // Wajib agar file terkirim
+            forceFormData: true,
             onSuccess: () => {
                 setIsEditModalOpen(false);
             }
@@ -98,6 +115,13 @@ export default function DataStaf({ staf = [], filters = {} }) {
     const handleDelete = (id, name) => {
         if (confirm(`Peringatan: Apakah Anda yakin ingin menghapus akun staf "${name}"?`)) {
             router.delete(`/staf-barber/${id}`);
+        }
+    };
+
+    // === FITUR APPROVE RESET PASSWORD ===
+    const handleApproveReset = (id) => {
+        if (confirm('Yakin ingin mereset password staf ini menjadi: Sipuma123! ?')) {
+            router.post(`/staf-barber/${id}/approve-reset`);
         }
     };
 
@@ -146,7 +170,6 @@ export default function DataStaf({ staf = [], filters = {} }) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {staf.length > 0 ? (
                         staf.map((user, index) => {
-                            // Trik: Jika user tidak punya foto, pakai gambar dummy
                             const dummyImage = index % 2 === 0 ? '/images/barber1.jpg' : '/images/barber2.jpg';
 
                             return (
@@ -155,7 +178,6 @@ export default function DataStaf({ staf = [], filters = {} }) {
                                     <div className="flex items-center gap-4 mb-6">
                                         <div className="w-16 h-16 rounded-2xl bg-zinc-800 flex items-center justify-center border border-zinc-700 shrink-0 overflow-hidden shadow-inner">
                                             <img
-                                                // Akan memanggil foto asli dari database (jika ada), kalau kosong baru panggil dummy
                                                 src={user.foto || dummyImage}
                                                 alt={user.name}
                                                 className="w-full h-full object-cover"
@@ -186,6 +208,29 @@ export default function DataStaf({ staf = [], filters = {} }) {
                                             <p className="text-white font-bold text-sm truncate">{user.email}</p>
                                         </div>
                                     </div>
+
+                                    {/* === NOTIFIKASI MINTA RESET PASSWORD === */}
+                                    {user.reset_status === 'pending' && (
+                                        <div className="bg-yellow-500/10 border border-yellow-500/30 p-4 mb-6 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="p-2 bg-yellow-500/20 rounded-lg text-yellow-500">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                                    </svg>
+                                                </div>
+                                                <div>
+                                                    <p className="text-yellow-500 font-bold text-sm">Minta Reset Password!</p>
+                                                    <p className="text-yellow-500/70 text-[10px] uppercase tracking-wider mt-0.5">Butuh Persetujuan</p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                onClick={() => handleApproveReset(user.id)}
+                                                className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-colors"
+                                            >
+                                                Setujui & Reset
+                                            </button>
+                                        </div>
+                                    )}
 
                                     <div className="flex gap-3 mt-auto">
                                         <button
@@ -247,9 +292,26 @@ export default function DataStaf({ staf = [], filters = {} }) {
                                     <option value="PEMILIK">PEMILIK (Full Akses Laporan)</option>
                                 </select>
                             </div>
+
+                            {/* BAGIAN PASSWORD DENGAN IKON MATA */}
                             <div>
                                 <label className="block text-zinc-400 text-xs font-bold mb-2 uppercase tracking-wide">Password Default <span className="text-red-500">*</span></label>
-                                <input type="password" value={addData.password} onChange={(e) => setAddData({...addData, password: e.target.value})} placeholder="Minimal 8 karakter" className="w-full bg-[#101010] border border-zinc-800 text-white rounded-xl p-3 focus:outline-none focus:border-[#F2CA50]" />
+                                <div className="relative">
+                                    <input
+                                        type={showAddPassword ? "text" : "password"}
+                                        value={addData.password}
+                                        onChange={(e) => setAddData({...addData, password: e.target.value})}
+                                        placeholder="Minimal 8 karakter"
+                                        className="w-full bg-[#101010] border border-zinc-800 text-white rounded-xl p-3 pr-10 focus:outline-none focus:border-[#F2CA50]"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowAddPassword(!showAddPassword)}
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-300 transition-colors"
+                                    >
+                                        {showAddPassword ? <EyeSlashIcon /> : <EyeIcon />}
+                                    </button>
+                                </div>
                             </div>
 
                             {/* FOTO UPLOAD DI POP-UP TAMBAH */}
@@ -305,9 +367,26 @@ export default function DataStaf({ staf = [], filters = {} }) {
                                     <option value="PEMILIK">PEMILIK (Full Akses Laporan)</option>
                                 </select>
                             </div>
+
+                            {/* BAGIAN PASSWORD DENGAN IKON MATA */}
                             <div className="p-4 bg-zinc-900/50 rounded-xl border border-zinc-800/50">
                                 <label className="block text-zinc-400 text-xs font-bold mb-2 uppercase tracking-wide">Ubah Password (Opsional)</label>
-                                <input type="password" value={editData.password} onChange={(e) => setEditData({...editData, password: e.target.value})} placeholder="Kosongkan jika tidak diganti" className="w-full bg-[#101010] border border-zinc-800 text-white rounded-xl p-3 focus:outline-none focus:border-[#F2CA50]" />
+                                <div className="relative">
+                                    <input
+                                        type={showEditPassword ? "text" : "password"}
+                                        value={editData.password}
+                                        onChange={(e) => setEditData({...editData, password: e.target.value})}
+                                        placeholder="Kosongkan jika tidak diganti"
+                                        className="w-full bg-[#101010] border border-zinc-800 text-white rounded-xl p-3 pr-10 focus:outline-none focus:border-[#F2CA50]"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowEditPassword(!showEditPassword)}
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-300 transition-colors"
+                                    >
+                                        {showEditPassword ? <EyeSlashIcon /> : <EyeIcon />}
+                                    </button>
+                                </div>
                             </div>
 
                             {/* FOTO UPLOAD DI POP-UP EDIT */}

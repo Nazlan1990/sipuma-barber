@@ -1,21 +1,17 @@
-import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import React from 'react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import AuthLayout from '@/Components/AuthLayout';
 
-export default function ForgotPassword() {
-    const [email, setEmail] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState(null);
+export default function ForgotPassword({ status }) {
+    // Menggunakan useForm dari Inertia menggantikan useState biasa
+    const { data, setData, post, processing, errors } = useForm({
+        email: '',
+    });
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        setLoading(true);
-
-        // Simulasi proses reset password
-        setTimeout(() => {
-            setLoading(false);
-            setMessage("Instruksi reset password telah dikirim ke email Anda.");
-        }, 1500);
+        // Mengirim data ke route Laravel yang sudah kita buat
+        post(route('password.request.admin'));
     };
 
     return (
@@ -28,12 +24,13 @@ export default function ForgotPassword() {
                     Masukkan email Anda dan kami akan mengirimkan instruksi untuk mengatur ulang kata sandi Anda.
                 </p>
 
-                {message && (
+                {/* Menampilkan pesan sukses dari server */}
+                {status && (
                     <div className="bg-green-500/10 border border-green-500/50 text-green-400 p-4 rounded-xl flex items-center mb-6 text-sm">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
-                        {message}
+                        {status}
                     </div>
                 )}
 
@@ -48,21 +45,25 @@ export default function ForgotPassword() {
                             </div>
                             <input
                                 type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
                                 placeholder="nama@sipuma.com"
-                                className="w-full bg-[#0a0a0a] border border-zinc-800 text-white rounded-xl py-3 pl-11 pr-4 focus:outline-none focus:border-[#F2CA50] focus:ring-1 focus:ring-[#F2CA50] transition-colors placeholder-zinc-700"
+                                className={`w-full bg-[#0a0a0a] border ${errors.email ? 'border-red-500' : 'border-zinc-800'} text-white rounded-xl py-3 pl-11 pr-4 focus:outline-none focus:border-[#F2CA50] focus:ring-1 focus:ring-[#F2CA50] transition-colors placeholder-zinc-700`}
                                 required
                             />
                         </div>
+                        {/* Menampilkan pesan error validasi email dari server */}
+                        {errors.email && (
+                            <p className="text-red-500 text-xs mt-2">{errors.email}</p>
+                        )}
                     </div>
 
                     <button
                         type="submit"
-                        disabled={loading}
+                        disabled={processing}
                         className="w-full bg-[#F2CA50] hover:bg-[#d4aa3b] disabled:bg-zinc-700 disabled:text-zinc-500 text-black font-black uppercase tracking-widest py-4 rounded-xl shadow-[0_0_15px_rgba(242,202,80,0.2)] transition-all duration-300"
                     >
-                        {loading ? 'Mengirim...' : 'Kirim Permintaan'}
+                        {processing ? 'Mengirim...' : 'Kirim Permintaan'}
                     </button>
                 </form>
 

@@ -8,10 +8,16 @@ use App\Http\Controllers\InventarisController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\StafController;
+use App\Http\Controllers\LayananController;
+
+// Tambahan class untuk fitur Lupa Password
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
 
 Route::redirect('/', '/login');
 
-// === ROUTE PENGATURH ARAH LOGIN ===
+// === ROUTE PENGATUR ARAH LOGIN ===
 Route::get('/dashboard', function () {
     $user = auth()->user();
     if ($user->role === 'PEMILIK') {
@@ -29,6 +35,9 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// === ROUTE UNTUK LUPA PASSWORD (STAF MINTA RESET) ===
+Route::post('/forgot-password/request', [StafController::class, 'requestReset'])->name('password.request.admin');
 
 // --- FITUR PEKERJA ---
 Route::get('/kasir', [KasirController::class, 'index'])->name('kasir.index');
@@ -54,3 +63,12 @@ Route::get('/staf-barber', [StafController::class, 'index'])->name('staf-barber.
 Route::post('/staf-barber', [StafController::class, 'store'])->name('staf-barber.store');
 Route::put('/staf-barber/{id}', [StafController::class, 'update'])->name('staf-barber.update');
 Route::delete('/staf-barber/{id}', [StafController::class, 'destroy'])->name('staf-barber.destroy');
+
+// Route Manajemen Layanan
+Route::get('/layanan-admin', [LayananController::class, 'index'])->name('layanan-admin.index');
+Route::post('/layanan-admin', [LayananController::class, 'store'])->name('layanan-admin.store');
+Route::put('/layanan-admin/{id}', [LayananController::class, 'update'])->name('layanan-admin.update');
+Route::delete('/layanan-admin/{id}', [LayananController::class, 'destroy'])->name('layanan-admin.destroy');
+
+// === ROUTE UNTUK ADMIN SETUJUI RESET PASSWORD ===
+Route::post('/staf-barber/{id}/approve-reset', [StafController::class, 'approveReset'])->name('staf.approve_reset');

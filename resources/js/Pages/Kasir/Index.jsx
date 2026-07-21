@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-// 1. TAMBAHKAN 'router' DI SINI
 import { Head, router } from '@inertiajs/react';
 import MainLayout from '@/Components/MainLayout';
 
-export default function Index({ layanan, barber }) {
+// Beri nilai default array kosong '[]' agar tidak error jika data belum ada
+export default function Index({ layanan = [], barber = [] }) {
     // STATE UNTUK TRANSAKSI
     const [selectedBarber, setSelectedBarber] = useState(null);
     const [selectedLayanan, setSelectedLayanan] = useState(null);
@@ -14,7 +14,7 @@ export default function Index({ layanan, barber }) {
     const [namaPengeluaran, setNamaPengeluaran] = useState('');
     const [nominal, setNominal] = useState('');
 
-    // 2. FUNGSI TRANSAKSI YANG SUDAH TERSAMBUNG KE DATABASE
+    // FUNGSI TRANSAKSI YANG SUDAH TERSAMBUNG KE DATABASE
     const handleProsesTransaksi = () => {
         if (!selectedBarber || !selectedLayanan || !metodeBayar) {
             alert("Peringatan: Silakan pilih Barber, Layanan, dan Metode Pembayaran terlebih dahulu!");
@@ -26,19 +26,18 @@ export default function Index({ layanan, barber }) {
             nama_barber: selectedBarber.nama,
             jenis_layanan: selectedLayanan.nama,
             total_harga: selectedLayanan.harga,
-            metode_pembayaran: metodeBayar // Sekarang isinya sudah pasti 'TUNAI' atau 'QRIS / TF'
+            metode_pembayaran: metodeBayar
         }, {
             onSuccess: () => {
-                // Reset layar hanya jika berhasil masuk database
+                // Reset layar, notifikasi sukses akan otomatis diurus oleh MainLayout
                 setSelectedBarber(null);
                 setSelectedLayanan(null);
                 setMetodeBayar('');
-                alert('Berhasil! Transaksi telah masuk ke Dashboard Admin.');
             }
         });
     };
 
-    // 3. FUNGSI PENGELUARAN YANG SUDAH TERSAMBUNG KE DATABASE
+    // FUNGSI PENGELUARAN YANG SUDAH TERSAMBUNG KE DATABASE
     const handleSimpanPengeluaran = () => {
         if (!namaPengeluaran || !nominal) {
             alert("Pesan Kesalahan: Nama pengeluaran dan Nominal wajib diisi!");
@@ -50,10 +49,10 @@ export default function Index({ layanan, barber }) {
             nominal: parseInt(nominal)
         }, {
             onSuccess: () => {
+                // Tutup modal dan reset form, notifikasi sukses diurus oleh MainLayout
                 setIsModalOpen(false);
                 setNamaPengeluaran('');
                 setNominal('');
-                alert('Berhasil! Pengeluaran telah dicatat di sistem.');
             }
         });
     };
@@ -99,35 +98,41 @@ export default function Index({ layanan, barber }) {
                             </div>
 
                             <div className="grid grid-cols-2 gap-6">
-                                {barber.map(b => (
-                                    <button
-                                        key={b.id}
-                                        onClick={() => setSelectedBarber(b)}
-                                        className={`relative overflow-hidden rounded-2xl transition-all duration-300 focus:outline-none flex flex-col items-center p-6
-                                        ${selectedBarber?.id === b.id
-                                            ? 'border-2 border-[#F2CA50] bg-[#F2CA50]/5 shadow-[0_0_20px_rgba(242,202,80,0.15)] scale-[1.02]'
-                                            : 'border border-zinc-800 bg-[#101010] hover:border-zinc-700'}`}
-                                    >
-                                        <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-zinc-800 mb-4 bg-zinc-900">
-                                            <img
-                                                src={b.foto}
-                                                alt={b.nama}
-                                                className="w-full h-full object-cover"
-                                                onError={(e) => {
-                                                    e.target.onerror = null;
-                                                    e.target.src = `https://ui-avatars.com/api/?name=${b.nama}&background=27272a&color=F2CA50&size=200`;
-                                                }}
-                                            />
-                                        </div>
-                                        <p className="text-white font-bold text-lg">{b.nama}</p>
-
-                                        {selectedBarber?.id === b.id && (
-                                            <div className="absolute top-4 right-4 bg-[#F2CA50] text-black rounded-full p-1 shadow-lg">
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
+                                {barber.length > 0 ? (
+                                    barber.map(b => (
+                                        <button
+                                            key={b.id}
+                                            onClick={() => setSelectedBarber(b)}
+                                            className={`relative overflow-hidden rounded-2xl transition-all duration-300 focus:outline-none flex flex-col items-center p-6
+                                            ${selectedBarber?.id === b.id
+                                                ? 'border-2 border-[#F2CA50] bg-[#F2CA50]/5 shadow-[0_0_20px_rgba(242,202,80,0.15)] scale-[1.02]'
+                                                : 'border border-zinc-800 bg-[#101010] hover:border-zinc-700'}`}
+                                        >
+                                            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-zinc-800 mb-4 bg-zinc-900">
+                                                <img
+                                                    src={b.foto}
+                                                    alt={b.nama}
+                                                    className="w-full h-full object-cover"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                        e.target.src = `https://ui-avatars.com/api/?name=${b.nama}&background=27272a&color=F2CA50&size=200`;
+                                                    }}
+                                                />
                                             </div>
-                                        )}
-                                    </button>
-                                ))}
+                                            <p className="text-white font-bold text-lg">{b.nama}</p>
+
+                                            {selectedBarber?.id === b.id && (
+                                                <div className="absolute top-4 right-4 bg-[#F2CA50] text-black rounded-full p-1 shadow-lg">
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
+                                                </div>
+                                            )}
+                                        </button>
+                                    ))
+                                ) : (
+                                    <div className="col-span-2 text-center text-zinc-500 py-6 border border-dashed border-zinc-800 rounded-2xl">
+                                        Belum ada staf Barber yang terdaftar.
+                                    </div>
+                                )}
                             </div>
                         </div>
 
@@ -140,24 +145,30 @@ export default function Index({ layanan, barber }) {
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                {layanan.map(l => (
-                                    <button
-                                        key={l.id}
-                                        onClick={() => setSelectedLayanan(l)}
-                                        className={`flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 text-left focus:outline-none
-                                        ${selectedLayanan?.id === l.id
-                                            ? 'border-2 border-[#F2CA50] bg-[#F2CA50]/5 shadow-[0_0_15px_rgba(242,202,80,0.1)]'
-                                            : 'border border-zinc-800 bg-[#101010] hover:border-zinc-700'}`}
-                                    >
-                                        <div className="w-14 h-14 rounded-xl bg-zinc-900/50 flex items-center justify-center text-[#F2CA50]">
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" /></svg>
-                                        </div>
-                                        <div>
-                                            <h4 className="text-white font-bold text-sm">{l.nama}</h4>
-                                            <p className="text-[#F2CA50] font-bold mt-1 text-sm">Rp {l.harga.toLocaleString('id-ID')}</p>
-                                        </div>
-                                    </button>
-                                ))}
+                                {layanan.length > 0 ? (
+                                    layanan.map(l => (
+                                        <button
+                                            key={l.id}
+                                            onClick={() => setSelectedLayanan(l)}
+                                            className={`flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 text-left focus:outline-none
+                                            ${selectedLayanan?.id === l.id
+                                                ? 'border-2 border-[#F2CA50] bg-[#F2CA50]/5 shadow-[0_0_15px_rgba(242,202,80,0.1)]'
+                                                : 'border border-zinc-800 bg-[#101010] hover:border-zinc-700'}`}
+                                        >
+                                            <div className="w-14 h-14 rounded-xl bg-zinc-900/50 flex items-center justify-center text-[#F2CA50]">
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" /></svg>
+                                            </div>
+                                            <div>
+                                                <h4 className="text-white font-bold text-sm">{l.nama}</h4>
+                                                <p className="text-[#F2CA50] font-bold mt-1 text-sm">Rp {l.harga.toLocaleString('id-ID')}</p>
+                                            </div>
+                                        </button>
+                                    ))
+                                ) : (
+                                    <div className="col-span-full text-center text-zinc-500 py-6 border border-dashed border-zinc-800 rounded-2xl">
+                                        Belum ada layanan yang tersedia. Hubungi Admin.
+                                    </div>
+                                )}
                             </div>
                         </div>
 
@@ -192,7 +203,6 @@ export default function Index({ layanan, barber }) {
                         <div className="mb-8 flex-1">
                             <p className="text-zinc-500 text-xs font-bold uppercase tracking-widest mb-4">Metode Pembayaran</p>
                             <div className="grid grid-cols-2 gap-4">
-                                {/* 4. KITA UBAH NAMA VALUE-NYA AGAR SESUAI DENGAN BACKEND */}
                                 <button
                                     onClick={() => setMetodeBayar('TUNAI')}
                                     className={`py-4 rounded-xl font-bold text-sm tracking-wide transition-all ${metodeBayar === 'TUNAI' ? 'bg-[#F2CA50] text-black' : 'bg-transparent text-zinc-400 border border-zinc-800 hover:bg-zinc-900'}`}
